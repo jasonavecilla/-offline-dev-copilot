@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. — 100% Offline Terminal & Web Dev Co-Pilot</title>
+  <style>
+    :root {
+      --bg-0: #04080f;
+      --bg-1: #08111e;
+      --bg-2: #0d1a2d;
+      --panel: rgba(9, 19, 34, 0.88);
+      --panel-2: rgba(13, 27, 47, 0.94);
+      --cyan: #00e5ff;
+      --cyan-dim: rgba(0, 229, 255, 0.16);
+      --cyan-glow: 0 0 18px rgba(0, 229, 255, 0.25);
+      --amber: #ffb020;
+      --green: #16db93;
+      --red: #ff4d6d;
+      --text: #e6f4ff;
+      --muted: #8aa4c0;
+      --border: rgba(0, 229, 255, 0.22);
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 229, 255, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(22, 219, 147, 0.06), transparent 38%),
+        var(--bg-0);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .hud-top {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(5, 11, 20, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .arc-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      letter-spacing: 1.6px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .brand span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      color: var(--green);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .btn {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--cyan);
+      box-shadow: var(--cyan-glow);
+    }
+
+    .btn-cyan {
+      background: rgba(0, 229, 255, 0.14);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .btn-green {
+      background: rgba(22, 219, 147, 0.14);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .btn-amber {
+      background: rgba(255, 176, 32, 0.14);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 18px 40px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 1050px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(0, 229, 255, 0.12);
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 13px;
+    }
+
+    .input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--bg-1);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 10px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card:hover {
+      border-color: rgba(0, 229, 255, 0.45);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(0, 229, 255, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+    }
+
+    .card-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    pre.code-box {
+      background: #03070d;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #b8f1ff;
+      overflow-x: auto;
+      max-height: 120px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 5px;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .tool-grid { grid-template-columns: 1fr; }
+    }
+
+    .kulit-box {
+      background: rgba(0, 229, 255, 0.06);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .kulit-msg {
+      font-size: 12.5px;
+      color: var(--text);
+      margin: 6px 0 8px;
+    }
+
+    .kulit-status {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--amber);
+    }
+
+    .sound-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .sound-row input[type="range"] {
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .sandbox-frame {
+      width: 100%;
+      height: 240px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-1);
+      border: 1px solid var(--cyan);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    textarea.input {
+      font-family: var(--mono);
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: var(--bg-2);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="hud-top">
+    <div class="brand">
+      <div class="arc-dot"></div>
+      <div>
+        <h1>J.A.R.V.I.S. CO-PILOT</h1>
+        <span>100% Offline • Zero API • LocalStorage Brain • Web Audio Ambient</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="statsPill">0 MODULES • LOCAL ONLY</span>
+      <button class="btn btn-green" id="sessionToggleBtn">SESSION: ACTIVE</button>
+      <button class="btn btn-amber" id="bgSoundBtn">BG SOUND: ON</button>
+      <button class="btn btn-cyan" id="openTrainBtn">+ TRAIN AI BRAIN</button>
+      <button class="btn" id="voiceToggleBtn">VOICE: ON</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- LEFT: KNOWLEDGE MATRIX -->
+    <section>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Neural Knowledge Matrix (Press "/" or Ctrl+K)</span>
+          <span style="font-size:11px; color:var(--muted);">Prefixes: <code>git </code> <code>cli </code> <code>err </code> <code>scaf </code> <code>js </code></span>
+        </div>
+
+        <div class="search-row">
+          <input type="text" id="searchInput" class="input" placeholder="Search commands, keywords, git, terminal, errors, scaffolds, HTML/CSS/JS..." />
+          <button class="btn" id="clearSearchBtn">Clear</button>
+        </div>
+
+        <div class="tabs" id="categoryTabs"></div>
+        <div class="modules-grid" id="modulesGrid"></div>
+      </div>
+
+
+      <!-- DYNAMIC COMMAND BUILDER & COMMIT FORMATTER -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Dynamic Terminal Command Builder</span>
+        </div>
+        <div class="tool-grid">
+          <div class="field">
+            <label>Command Preset</label>
+            <select id="cmdPreset" class="input">
+              <option value="git checkout -b {branch}">git checkout -b &lt;branch&gt;</option>
+              <option value="git remote add origin {repo}">git remote add origin &lt;repo&gt;</option>
+              <option value="lsof -i :{port}">lsof -i :&lt;port&gt;</option>
+              <option value="grep -rn &quot;{query}&quot; {path}">grep -rn &quot;&lt;query&gt;&quot; &lt;path&gt;</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Placeholder Value</label>
+            <input type="text" id="cmdVal1" class="input" placeholder="e.g. feat/hud, 3000, TODO" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Second Value (optional, e.g. folder path)</label>
+          <input type="text" id="cmdVal2" class="input" placeholder="e.g. src/" />
+        </div>
+        <pre class="code-box" id="cmdBuilderPreview">git checkout -b feat/hud</pre>
+        <div class="card-actions" style="margin-top:8px;">
+          <button class="btn btn-sm btn-cyan" id="copyBuiltCmdBtn">Copy Built Command</button>
+        </div>
+      </div>
+
+      <!-- DYNAMIC COMMAND BUILDER & COMMIT FORMATTER -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Terminal Command Builder & Git Commit Formatter</span>
+        </div>
+        <div class="tool-grid">
+          <div class="field">
+            <label>Git Commit Type</label>
+            <select id="commitType" class="input">
+              <option value="feat">feat (new feature)</option>
+              <option value="fix">fix (bug fix)</option>
+              <option value="ui">ui (layout / styling)</option>
+              <option value="cli">cli (terminal / script)</option>
+              <option value="refactor">refactor (code cleanup)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Scope / Module (optional)</label>
+            <input type="text" id="commitScope" class="input" placeholder="e.g. terminal, navbar, brain" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Commit Summary</label>
+          <input type="text" id="commitMsg" class="input" placeholder="e.g. add offline git branch workflow" />
+        </div>
+        <pre class="code-box" id="commitPreview">git commit -m "feat: add offline git branch workflow"</pre>
+        <div class="card-actions" style="margin-top:8px;">
+          <button class="btn btn-sm btn-cyan" id="copyCommitBtn">Copy Commit Command</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: KULIT BOT & LIVE SANDBOX -->
+    <aside>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Kulit Bot Companion & Ambient Sound</span>
+          <span class="kulit-status" id="kulitStatus">ACTIVE • NO API</span>
+        </div>
+        <div class="kulit-box">
+          <div style="font-size:12px; font-weight:700; color:var(--cyan);">KULIT BOT SAYS:</div>
+          <div class="kulit-msg" id="kulitMessage">Uy! Active na ang session at may mahinang offline ambient synth sa background para hindi boring habang nagko-code!</div>
+          <div class="card-actions">
+            <button class="btn btn-sm btn-amber" id="nudgeBtn">Kulitin Ako</button>
+            <button class="btn btn-sm" id="autoKulitBtn">Auto-Kulit: ON</button>
+            <button class="btn btn-sm btn-green" id="testSuccessBtn">Test Success</button>
+            <button class="btn btn-sm" style="border-color:var(--red); color:var(--red);" id="testErrorBtn">Test Error</button>
+          </div>
+          <div class="sound-row">
+            <label for="bgVolSlider">BG Volume:</label>
+            <input type="range" id="bgVolSlider" min="0" max="100" value="25" />
+            <span id="bgVolLabel">25%</span>
+            <select id="bgModeSelect" class="input" style="width:auto; padding:3px 8px; font-size:11px;">
+              <option value="hud">Sci-Fi HUD Pulse</option>
+              <option value="lofi">Chill Synth Drone</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Live HTML/CSS/JS Preview Sandbox</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" id="runSampleBtn">Sample UI</button>
+            <button class="btn btn-sm" id="clearSandboxBtn">Clear</button>
+          </div>
+        </div>
+        <textarea id="sandboxCode" class="input" style="min-height:115px; margin-bottom:8px;" placeholder="Write HTML/CSS/JS snippet here or click 'Sandbox' on any module..."></textarea>
+        <div class="card-actions" style="margin-bottom:8px;">
+          <button class="btn btn-sm btn-cyan" id="runSandboxBtn">Run in Sandbox</button>
+        </div>
+        <iframe id="sandboxFrame" class="sandbox-frame" sandbox="allow-scripts"></iframe>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ONE-BY-ONE TRAINING MODAL -->
+  <div class="modal-backdrop" id="trainModal">
+    <div class="modal">
+      <div class="panel-header">
+        <span class="panel-title">+ Train AI Brain (LocalStorage)</span>
+        <button class="btn btn-sm" id="closeTrainBtn">✕</button>
+      </div>
+      <form id="trainForm">
+        <div class="field">
+          <label>Keyword / Trigger Word</label>
+          <input type="text" id="trainKeyword" class="input" required placeholder="e.g. git-deploy, flex-center, port-kill" />
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <select id="trainCategory" class="input">
+            <option value="TERMINAL">TERMINAL</option>
+            <option value="ERROR">ERROR</option>
+            <option value="SCAFFOLD">SCAFFOLD</option>
+            <option value="JS">JS</option>
+            <option value="HTML">HTML</option>
+            <option value="CSS">CSS</option>
+            <option value="UI">UI</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Command or Source Code</label>
+          <textarea id="trainCode" class="input" required placeholder="Paste terminal command or code snippet..."></textarea>
+        </div>
+        <div class="card-actions">
+          <button type="submit" class="btn btn-green">Save to Brain</button>
+          <button type="button" class="btn" id="cancelTrainBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "jarvis_offline_brain_v1";
+
+    const DEFAULT_MODULES = [
+      { id: "t1", title: "Git Init, Add, Commit & Push", category: "TERMINAL", tag: "CLI / GIT", desc: "Initialize repo, stage files, commit, and push to main.", code: "git init
+git add .
+git commit -m "feat: initial commit"
+git branch -M main
+git remote add origin <REPO_URL>
+git push -u origin main" },
+      { id: "t2", title: "Git Branch Create & Switch", category: "TERMINAL", tag: "CLI / GIT", desc: "Create a new feature branch or switch branches cleanly.", code: "git checkout -b feat/new-feature
+# or modern switch:
+git switch -c feat/new-feature" },
+      { id: "t3", title: "Git Status, Diff & Short Log", category: "TERMINAL", tag: "CLI / GIT", desc: "Inspect working tree, unstaged diffs, and recent commits.", code: "git status -s
+git diff
+git log --oneline -n 10" },
+      { id: "t4", title: "Git Stash Save & Pop", category: "TERMINAL", tag: "CLI / GIT", desc: "Temporarily stash uncommitted changes and restore later.", code: "git stash push -m "wip"
+git stash list
+git stash pop" },
+      { id: "t5", title: "Git Undo Last Commit (Keep Changes)", category: "TERMINAL", tag: "CLI / GIT", desc: "Soft reset HEAD~1 while keeping edits in working directory.", code: "git reset --soft HEAD~1" },
+      { id: "t6", title: "GitHub Pages Quick Deploy", category: "TERMINAL", tag: "CLI / GH", desc: "Push current branch to deploy static site on GitHub Pages.", code: "git add .
+git commit -m "deploy: update static build"
+git push origin main" },
+      { id: "t7", title: "Open Folder & File in VS Code", category: "TERMINAL", tag: "CLI / VSCODE", desc: "Launch VS Code in current directory or open a specific file.", code: "code .
+code index.html" },
+      { id: "t8", title: "Find Port & Kill Process (Linux/Mac)", category: "TERMINAL", tag: "CLI / NET", desc: "Check what process uses port 3000 or 8080 and terminate it.", code: "lsof -i :3000
+kill -9 <PID>" },
+      { id: "t9", title: "Find Port & Kill Process (Windows)", category: "TERMINAL", tag: "CLI / WIN", desc: "Find PID using port 3000 and force close in CMD/PowerShell.", code: "netstat -ano | findstr :3000
+taskkill /PID <PID> /F" },
+      { id: "t10", title: "Search Text Across Files (grep)", category: "TERMINAL", tag: "CLI / SEARCH", desc: "Recursively search for a string across project files.", code: "grep -rn "TODO" src/" },
+      { id: "e1", title: "Error: non-fast-forward (git push)", category: "ERROR", tag: "ERR / GIT", desc: "Remote branch has commits not in your local branch.", code: "git pull --rebase origin main
+git push origin main" },
+      { id: "e2", title: "Error: EADDRINUSE (Port in Use)", category: "ERROR", tag: "ERR / PORT", desc: "Another server or process is already bound to that port.", code: "# Run on a different port or kill existing process:
+PORT=4000 npm start" },
+      { id: "e3", title: "Error: command not found / not recognized", category: "ERROR", tag: "ERR / PATH", desc: "Tool is not installed or missing from system PATH.", code: "which git node python3
+echo $PATH" },
+      { id: "e4", title: "Error: Permission denied (sh / script)", category: "ERROR", tag: "ERR / CHMOD", desc: "Make shell script executable before running.", code: "chmod +x deploy.sh
+./deploy.sh" },
+      { id: "s1", title: "Static Web Starter Scaffold", category: "SCAFFOLD", tag: "SCAF / WEB", desc: "Create folder structure with index.html, style.css, and app.js.", code: "mkdir -p web-app/css web-app/js && cd web-app
+touch index.html css/style.css js/app.js" },
+      { id: "s2", title: "Node CLI Script Starter", category: "SCAFFOLD", tag: "SCAF / NODE", desc: "Initialize Node project and create a CLI entry script.", code: "mkdir cli-tool && cd cli-tool
+npm init -y
+touch index.js
+echo '#!/usr/bin/env node
+console.log("CLI Ready!");' > index.js" },
+      { id: "w1", title: "Centered Flex Card Preview", category: "UI", tag: "HTML / CSS", desc: "Clean dark card centered in viewport for sandbox testing.", code: "<div style="display:grid;place-items:center;height:180px;background:#0b1320;color:#e6f4ff;font-family:sans-serif;">
+  <div style="padding:18px 24px;border:1px solid #00e5ff;border-radius:10px;">
+    <h3 style="color:#00e5ff;margin-bottom:6px;">Offline Sandbox Active</h3>
+    <p style="font-size:13px;color:#9fb6cf;">Zero external APIs required.</p>
+  </div>
+</div>" },
+      { id: "j1", title: "Copy Text to Clipboard (Async)", category: "JS", tag: "100JS", desc: "Copy text with fallback for older/non-HTTPS contexts.", code: "async function copyText(text) {
+  if (navigator.clipboard) {
+    await navigator.clipboard.writeText(text);
+    return true;
+  }
+  const el = document.createElement('textarea');
+  el.value = text;
+  document.body.appendChild(el);
+  el.select();
+  document.execCommand('copy');
+  el.remove();
+  return true;
+}" }
+    ];
+
+    const KULIT_NUDGES = [
+      "Uy! Huwag kalimutang i-check ang `git status` bago mag-commit!",
+      "Tip lang: Mas mabilis mag-debug kung maliit lang ang changes per commit.",
+      "Nandito lang ako, 100% offline, may background sound pa para hindi antukin!",
+      "May na-train ka na bang bagong command sa `+ TRAIN AI BRAIN`?",
+      "Paalala: Iwasang i-commit ang secrets o `.env` files sa GitHub."
+    ];
+
+    const state = {
+      modules: [],
+      category: "ALL",
+      query: "",
+      voiceEnabled: true,
+      autoKulit: true,
+      loggedIn: true,
+      bgSoundOn: true,
+      bgVolume: 0.25,
+      bgMode: "hud"
+    };
+
+    // 100% Offline Web Audio API Ambient Synth (zero external files or APIs)
+    const ambientAudio = {
+      ctx: null,
+      masterGain: null,
+      intervalId: null,
+      step: 0,
+
+      ensureContext() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!this.ctx) {
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0;
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+
+      playNote(freq, duration = 0.45, type = "sine", peak = 0.08) {
+        const ctx = this.ensureContext();
+        if (!ctx || !this.masterGain) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      },
+
+      syncState() {
+        const shouldPlay = state.loggedIn && state.bgSoundOn && state.bgVolume > 0;
+        if (!shouldPlay) {
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
+          }
+          if (this.intervalId) {
+            clearInterval(this.intervalId);
+            this.intervalId = null;
+          }
+          return;
+        }
+
+        const ctx = this.ensureContext();
+        if (!ctx || !this.masterGain) return;
+        this.masterGain.gain.setTargetAtTime(state.bgVolume * 0.35, ctx.currentTime, 0.12);
+
+        if (!this.intervalId) {
+          const tick = () => {
+            if (!state.loggedIn || !state.bgSoundOn) return;
+            const hudNotes = [220, 277.18, 329.63, 440, 329.63, 293.66];
+            const lofiNotes = [174.61, 220, 261.63, 329.63, 261.63, 196.0];
+            const notes = state.bgMode === "lofi" ? lofiNotes : hudNotes;
+            const freq = notes[this.step % notes.length];
+            const wave = state.bgMode === "lofi" ? "triangle" : "sine";
+            this.playNote(freq, state.bgMode === "lofi" ? 1.1 : 0.65, wave, 0.12);
+            this.step += 1;
+          };
+          tick();
+          this.intervalId = setInterval(tick, state.bgMode === "lofi" ? 1200 : 850);
+        }
+      },
+
+      restartLoop() {
+        if (this.intervalId) {
+          clearInterval(this.intervalId);
+          this.intervalId = null;
+        }
+        this.syncState();
+      }
+    };
+
+    function loadModules() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        state.modules = [...saved, ...DEFAULT_MODULES];
+      } catch {
+        state.modules = [...DEFAULT_MODULES];
+      }
+    }
+
+    function saveCustomModules() {
+      const customOnly = state.modules.filter(m => m.custom);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(customOnly));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function speak(text) {
+      if (!state.voiceEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.02;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      } catch {}
+    }
+
+    function kulitReact(message, mode = "info", spoken = null) {
+      const msgEl = document.getElementById("kulitMessage");
+      const statusEl = document.getElementById("kulitStatus");
+      msgEl.textContent = message;
+      if (mode === "error") {
+        statusEl.textContent = "ERROR DETECTED • OFFLINE";
+        statusEl.style.color = "var(--red)";
+      } else if (mode === "success") {
+        statusEl.textContent = "ACTION OK • OFFLINE";
+        statusEl.style.color = "var(--green)";
+      } else {
+        statusEl.textContent = state.loggedIn ? "ACTIVE • NO API" : "LOCKED • NO API";
+        statusEl.style.color = "var(--amber)";
+      }
+      if (spoken) speak(spoken);
+    }
+
+    function copySnippet(text, label = "Command") {
+      const done = () => {
+        showToast(`${label} copied!`);
+        kulitReact(`Na-copy na ang ${label.toLowerCase()}! Paste mo na sa terminal.`, "success", `${label} copied to clipboard.`);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      cb();
+    }
+
+    function previewInSandbox(code) {
+      const textarea = document.getElementById("sandboxCode");
+      textarea.value = code;
+      runSandbox();
+    }
+
+    function runSandbox() {
+      const code = document.getElementById("sandboxCode").value;
+      const frame = document.getElementById("sandboxFrame");
+      if (!code.trim()) {
+        frame.srcdoc = "<p style='font-family:sans-serif;color:#555;padding:12px;'>Empty snippet.</p>";
+        return;
+      }
+      const hasHtml = /<html|<body|<div|<h[1-6]|<p|<button|<style|<script/i.test(code);
+      frame.srcdoc = hasHtml
+        ? code
+        : `<!DOCTYPE html><html><body style="font-family:monospace;background:#09111e;color:#00e5ff;padding:14px;"><pre>${code.replace(/</g, "&lt;")}</pre></body></html>`;
+      kulitReact("Na-render na sa sandbox preview!", "success", "Preview updated.");
+    }
+
+    function renderTabs() {
+      const cats = ["ALL", "TERMINAL", "ERROR", "SCAFFOLD", "UI", "JS", "HTML", "CSS"];
+      const tabsEl = document.getElementById("categoryTabs");
+      tabsEl.innerHTML = "";
+      cats.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (state.category === cat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          state.category = cat;
+          renderTabs();
+          renderModules();
+        };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function parseQuery(raw) {
+      const trimmed = raw.trim().toLowerCase();
+      let prefixCat = null;
+      let term = trimmed;
+      if (trimmed.startsWith("git ") || trimmed.startsWith("cli ")) {
+        prefixCat = "TERMINAL";
+        term = trimmed.slice(4).trim();
+      } else if (trimmed.startsWith("err ")) {
+        prefixCat = "ERROR";
+        term = trimmed.slice(4).trim();
+      } else if (trimmed.startsWith("scaf ")) {
+        prefixCat = "SCAFFOLD";
+        term = trimmed.slice(5).trim();
+      } else if (trimmed.startsWith("js ")) {
+        prefixCat = "JS";
+        term = trimmed.slice(3).trim();
+      }
+      return { prefixCat, term };
+    }
+
+    function renderModules() {
+      const grid = document.getElementById("modulesGrid");
+      const { prefixCat, term } = parseQuery(state.query);
+      const activeCat = prefixCat || state.category;
+
+      const filtered = state.modules.filter(m => {
+        const matchesCat = activeCat === "ALL" || m.category === activeCat;
+        const hay = `${m.title} ${m.category} ${m.tag} ${m.desc} ${m.code}`.toLowerCase();
+        const matchesTerm = !term || hay.includes(term);
+        return matchesCat && matchesTerm;
+      });
+
+      document.getElementById("statsPill").textContent =
+        `${state.modules.length} MODULES (${filtered.length} SHOWN) • 100% OFFLINE`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card"><div class="card-title">No matching module</div><div class="card-desc">Try another keyword or click "+ TRAIN AI BRAIN" to add it locally.</div></div>`;
+        if (term) {
+          kulitReact(`Walang nahanap para sa "${term}". Puwede mo i-train yan sa + TRAIN AI BRAIN!`, "error", "No matching module found.");
+        }
+        return;
+      }
+
+      grid.innerHTML = "";
+      filtered.forEach(mod => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const delBtn = mod.custom
+          ? `<button class="btn btn-sm" style="border-color:var(--red);color:var(--red);" data-del="${mod.id}">Delete</button>`
+          : "";
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="card-title">${escapeHtml(mod.title)}</span>
+              <span class="badge">${escapeHtml(mod.tag || mod.category)}</span>
+            </div>
+            <div class="card-desc" style="margin-top:4px;">${escapeHtml(mod.desc)}</div>
+          </div>
+          <pre class="code-box">${escapeHtml(mod.code)}</pre>
+          <div class="card-actions">
+            <button class="btn btn-sm btn-cyan" data-copy="${mod.id}">Copy</button>
+            <button class="btn btn-sm" data-preview="${mod.id}">Sandbox</button>
+            ${delBtn}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll("[data-copy]").forEach(b => {
+        b.onclick = () => {
+          const item = state.modules.find(x => x.id === b.dataset.copy);
+          if (item) copySnippet(item.code, item.title);
+        };
+      });
+
+      grid.querySelectorAll("[data-preview]").forEach(b => {
+        b.onclick = () => {
+          const item = state.modules.find(x => x.id === b.dataset.preview);
+          if (item) previewInSandbox(item.code);
+        };
+      });
+
+      grid.querySelectorAll("[data-del]").forEach(b => {
+        b.onclick = () => {
+          state.modules = state.modules.filter(x => x.id !== b.dataset.del);
+          saveCustomModules();
+          renderModules();
+          showToast("Custom entry deleted");
+          kulitReact("Nabura na ang custom entry sa local brain.", "info", "Entry deleted.");
+        };
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateCommitPreview() {
+      const type = document.getElementById("commitType").value;
+      const scope = document.getElementById("commitScope").value.trim();
+      const msg = document.getElementById("commitMsg").value.trim() || "update code";
+      const header = scope ? `${type}(${scope}): ${msg}` : `${type}: ${msg}`;
+      document.getElementById("commitPreview").textContent = `git commit -m "${header.replace(/"/g, '\"')}"`;
+    }
+
+    // Unlock Web Audio on first user interaction so background sound plays smoothly
+    ["click", "keydown"].forEach(evt => {
+      document.addEventListener(evt, () => {
+        ambientAudio.syncState();
+      }, { once: true });
+    });
+
+    document.getElementById("sessionToggleBtn").addEventListener("click", function () {
+      state.loggedIn = !state.loggedIn;
+      this.textContent = `SESSION: ${state.loggedIn ? "ACTIVE" : "LOCKED"}`;
+      this.className = state.loggedIn ? "btn btn-green" : "btn";
+      ambientAudio.syncState();
+      if (state.loggedIn) {
+        kulitReact("Naka-login / active na ulit ang session! Naka-on na ang background sound.", "success", "Session active. Background sound enabled.");
+      } else {
+        kulitReact("Naka-lock ang session. Pinatigil muna ang background sound.", "info", "Session locked.");
+      }
+    });
+
+    document.getElementById("bgSoundBtn").addEventListener("click", function () {
+      state.bgSoundOn = !state.bgSoundOn;
+      this.textContent = `BG SOUND: ${state.bgSoundOn ? "ON" : "OFF"}`;
+      ambientAudio.syncState();
+      showToast(`Background sound ${state.bgSoundOn ? "ON" : "OFF"}`);
+    });
+
+    document.getElementById("bgVolSlider").addEventListener("input", e => {
+      const val = Number(e.target.value);
+      state.bgVolume = val / 100;
+      document.getElementById("bgVolLabel").textContent = `${val}%`;
+      ambientAudio.syncState();
+    });
+
+    document.getElementById("bgModeSelect").addEventListener("change", e => {
+      state.bgMode = e.target.value;
+      ambientAudio.restartLoop();
+      showToast(`Ambient mode: ${state.bgMode === "lofi" ? "Chill Synth Drone" : "Sci-Fi HUD Pulse"}`);
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.query = e.target.value;
+      renderModules();
+    });
+
+    document.getElementById("clearSearchBtn").addEventListener("click", () => {
+      state.query = "";
+      document.getElementById("searchInput").value = "";
+      renderModules();
+    });
+
+    document.addEventListener("keydown", e => {
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      if ((e.key === "/" && activeTag !== "INPUT" && activeTag !== "TEXTAREA") || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+        e.preventDefault();
+        document.getElementById("searchInput").focus();
+      }
+    });
+
+    ["commitType", "commitScope", "commitMsg"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateCommitPreview);
+    });
+
+    document.getElementById("copyCommitBtn").addEventListener("click", () => {
+      copySnippet(document.getElementById("commitPreview").textContent, "Git Commit Command");
+    });
+
+    const modal = document.getElementById("trainModal");
+    document.getElementById("openTrainBtn").onclick = () => modal.classList.add("open");
+    document.getElementById("closeTrainBtn").onclick = () => modal.classList.remove("open");
+    document.getElementById("cancelTrainBtn").onclick = () => modal.classList.remove("open");
+
+    document.getElementById("trainForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const kw = document.getElementById("trainKeyword").value.trim();
+      const cat = document.getElementById("trainCategory").value;
+      const code = document.getElementById("trainCode").value;
+      if (!kw || !code.trim()) return;
+
+      const newMod = {
+        id: "custom_" + Date.now(),
+        title: kw,
+        category: cat,
+        tag: "TRAINED / LOCAL",
+        desc: "Custom snippet saved in browser localStorage.",
+        code,
+        custom: true
+      };
+      state.modules.unshift(newMod);
+      saveCustomModules();
+      renderModules();
+      e.target.reset();
+      modal.classList.remove("open");
+      showToast("Saved to local brain!");
+      kulitReact(`Na-train na ang "${kw}" sa local storage!`, "success", `Trained keyword ${kw} saved.`);
+    });
+
+    document.getElementById("voiceToggleBtn").onclick = function () {
+      state.voiceEnabled = !state.voiceEnabled;
+      this.textContent = `VOICE: ${state.voiceEnabled ? "ON" : "OFF"}`;
+      showToast(`Voice ${state.voiceEnabled ? "enabled" : "muted"}`);
+    };
+
+    document.getElementById("nudgeBtn").onclick = () => {
+      const tip = KULIT_NUDGES[Math.floor(Math.random() * KULIT_NUDGES.length)];
+      kulitReact(tip, "info", tip);
+    };
+
+    document.getElementById("autoKulitBtn").onclick = function () {
+      state.autoKulit = !state.autoKulit;
+      this.textContent = `Auto-Kulit: ${state.autoKulit ? "ON" : "OFF"}`;
+    };
+
+    document.getElementById("testSuccessBtn").onclick = () => {
+      kulitReact("Ayos! Gumana nang malinis ang command mo, boss!", "success", "Success! Command executed cleanly.");
+    };
+
+    document.getElementById("testErrorBtn").onclick = () => {
+      kulitReact("Oops! May error na na-detect—i-check ang exit code o path sa ERROR tab.", "error", "Error detected. Check the error lookup tab.");
+    };
+
+    setInterval(() => {
+      if (state.autoKulit && state.loggedIn && !document.getElementById("trainModal").classList.contains("open")) {
+        const tip = KULIT_NUDGES[Math.floor(Math.random() * KULIT_NUDGES.length)];
+        kulitReact(tip, "info", null);
+      }
+    }, 45000);
+
+    document.getElementById("runSandboxBtn").onclick = runSandbox;
+    document.getElementById("clearSandboxBtn").onclick = () => {
+      document.getElementById("sandboxCode").value = "";
+      runSandbox();
+    };
+    document.getElementById("runSampleBtn").onclick = () => {
+      previewInSandbox(DEFAULT_MODULES.find(m => m.id === "w1").code);
+    };
+
+
+    function updateCmdBuilder() {
+      const tpl = document.getElementById("cmdPreset").value;
+      const v1 = document.getElementById("cmdVal1").value.trim() || "feat/hud";
+      const v2 = document.getElementById("cmdVal2").value.trim() || "src/";
+      const out = tpl
+        .replace("{branch}", v1)
+        .replace("{repo}", v1)
+        .replace("{port}", v1)
+        .replace("{query}", v1)
+        .replace("{path}", v2);
+      document.getElementById("cmdBuilderPreview").textContent = out;
+    }
+
+    ["cmdPreset", "cmdVal1", "cmdVal2"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateCmdBuilder);
+    });
+    document.getElementById("copyBuiltCmdBtn").addEventListener("click", () => {
+      copySnippet(document.getElementById("cmdBuilderPreview").textContent, "Built Terminal Command");
+    });
+    updateCmdBuilder();
+
+    loadModules();
+    renderTabs();
+    renderModules();
+    updateCommitPreview();
+    runSandbox();
+  </script>
+</body>
+</html>
